@@ -86,7 +86,7 @@ If SQLite continues to cause issues in BAS, you can switch to H2 database:
 After restarting, test the endpoint:
 
 ```bash
-curl http://localhost:5001/odata/v4/SQMService/Items
+curl http://localhost:8080/odata/v4/SQMService/Items
 ```
 
 You should see the sample data returned without errors.

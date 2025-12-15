@@ -8,4 +8,4 @@ server:
       afterMiddleware: compression
       mountPath: /odata
       configuration:
-        baseUri: http://localhost:5001/odata
+        baseUri: http://localhost:8080/odata
