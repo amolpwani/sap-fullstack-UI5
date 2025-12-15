@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Simple Dropdown Test</title>
+    <script src="https://openui5.hana.ondemand.com/1.120.0/resources/sap-ui-core.js"
+        id="sap-ui-bootstrap"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-libs="sap.m"
+        data-sap-ui-xx-waitForTheme="true">
+    </script>
+    <script>
+        sap.ui.getCore().attachInit(function () {
+            var oPage = new sap.m.Page({
+                title: "Simple Test",
+                content: [
+                    new sap.m.VBox({
+                        items: [
+                            new sap.m.Label({ text: "Test Dropdown 1" }),
+                            new sap.m.ComboBox({
+                                width: "300px",
+                                items: [
+                                    new sap.ui.core.ListItem({ key: "1", text: "Option 1" }),
+                                    new sap.ui.core.ListItem({ key: "2", text: "Option 2" }),
+                                    new sap.ui.core.ListItem({ key: "3", text: "Option 3" })
+                                ]
+                            }),
+                            new sap.m.Label({ text: "Test Dropdown 2", class: "sapUiSmallMarginTop" }),
+                            new sap.m.ComboBox({
+                                width: "300px",
+                                items: [
+                                    new sap.ui.core.ListItem({ key: "A", text: "Choice A" }),
+                                    new sap.ui.core.ListItem({ key: "B", text: "Choice B" }),
+                                    new sap.ui.core.ListItem({ key: "C", text: "Choice C" })
+                                ]
+                            }),
+                            new sap.m.Label({ text: "Test Dropdown 3", class: "sapUiSmallMarginTop" }),
+                            new sap.m.ComboBox({
+                                width: "300px",
+                                items: [
+                                    new sap.ui.core.ListItem({ key: "X", text: "Item X" }),
+                                    new sap.ui.core.ListItem({ key: "Y", text: "Item Y" }),
+                                    new sap.ui.core.ListItem({ key: "Z", text: "Item Z" })
+                                ]
+                            })
+                        ]
+                    }).addStyleClass("sapUiSmallMargin")
+                ]
+            });
+            
+            new sap.m.App({
+                pages: [oPage]
+            }).placeAt("content");
+        });
+    </script>
+</head>
+<body class="sapUiBody" id="content">
+</body>
+</html>

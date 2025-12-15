@@ -1,0 +1,69 @@
+{
+  "sap.app": {
+    "id": "sqm.dropdown.ui",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "SQM Dropdown Demo",
+    "description": "3 dropdowns with value help from external mock service; save to CAP Items entity.",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/SQMService/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "sqm.dropdown.ui.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": false,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": false,
+          "groupId": "$direct"
+        },
+        "type": "sap.ui.model.odata.v4.ODataModel"
+      }
+    },
+    "rootView": {
+      "viewName": "sqm.dropdown.ui.view.Main",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    }
+  }
+}

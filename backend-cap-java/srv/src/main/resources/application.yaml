@@ -1,0 +1,18 @@
+server:
+  port: 5001
+
+spring:
+  datasource:
+    url: jdbc:sqlite:db.sqlite
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+cds:
+  dataSource:
+    auto-config:
+      enabled: false

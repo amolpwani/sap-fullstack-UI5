@@ -1,0 +1,15 @@
+{
+  "name": "sqm-cap-java",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CAP Java backend exposing Items entity and SiteValueHelp virtual entity.",
+  "scripts": {
+    "start": "cds run",
+    "watch": "cds watch",
+    "build": "cds build --production"
+  },
+  "dependencies": {
+    "@sap/cds": "^8.9.0",
+    "@sap/cds-dk": "^8.9.0"
+  }
+}

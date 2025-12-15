@@ -1,0 +1,13 @@
+{
+  "name": "sqm-dropdown-ui",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "ui5 serve -o /index.html",
+    "build": "ui5 build --clean-dest --dest dist"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^3.11.0",
+    "ui5-middleware-simpleproxy": "^3.4.2"
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "namespace": "sqm.db",
+  "definitions": {
+    "sqm.db.Items": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "MfgSiteCode": {
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "ProtoTypeSiteCode": {
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "ShipFromSiteCode": {
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "MfgSiteName": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "ProtoTypeSiteName": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "ShipFromSiteName": {
+          "type": "cds.String",
+          "length": 80
+        }
+      }
+    },
+    "SQMService": {
+      "@source": "service.cds",
+      "kind": "service"
+    },
+    "SQMService.Items": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "MfgSiteCode": {
+          "@Common.ValueList.$Type": "Common.ValueListType",
+          "@Common.ValueList.CollectionPath": "SiteValueHelp",
+          "@Common.ValueList.Parameters": [
+            {
+              "$Type": "Common.ValueListParameterInOut",
+              "LocalDataProperty": {
+                "=": "MfgSiteCode"
+              },
+              "ValueListProperty": "Code"
+            },
+            {
+              "$Type": "Common.ValueListParameterDisplayOnly",
+              "ValueListProperty": "Name"
+            }
+          ],
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "ProtoTypeSiteCode": {
+          "@Common.ValueList.$Type": "Common.ValueListType",
+          "@Common.ValueList.CollectionPath": "SiteValueHelp",
+          "@Common.ValueList.Parameters": [
+            {
+              "$Type": "Common.ValueListParameterInOut",
+              "LocalDataProperty": {
+                "=": "ProtoTypeSiteCode"
+              },
+              "ValueListProperty": "Code"
+            },
+            {
+              "$Type": "Common.ValueListParameterDisplayOnly",
+              "ValueListProperty": "Name"
+            }
+          ],
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "ShipFromSiteCode": {
+          "@Common.ValueList.$Type": "Common.ValueListType",
+          "@Common.ValueList.CollectionPath": "SiteValueHelp",
+          "@Common.ValueList.Parameters": [
+            {
+              "$Type": "Common.ValueListParameterInOut",
+              "LocalDataProperty": {
+                "=": "ShipFromSiteCode"
+              },
+              "ValueListProperty": "Code"
+            },
+            {
+              "$Type": "Common.ValueListParameterDisplayOnly",
+              "ValueListProperty": "Name"
+            }
+          ],
+          "type": "cds.String",
+          "length": 10,
+          "notNull": true
+        },
+        "MfgSiteName": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "ProtoTypeSiteName": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "ShipFromSiteName": {
+          "type": "cds.String",
+          "length": 80
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "sqm.db.Items"
+          ]
+        }
+      }
+    },
+    "SQMService.SiteValueHelp": {
+      "kind": "entity",
+      "@readonly": true,
+      "@cds.persistence.skip": true,
+      "elements": {
+        "Code": {
+          "key": true,
+          "type": "cds.String",
+          "length": 10
+        },
+        "Name": {
+          "type": "cds.String",
+          "length": 80
+        }
+      },
+      "@Capabilities.DeleteRestrictions.Deletable": false,
+      "@Capabilities.InsertRestrictions.Insertable": false,
+      "@Capabilities.UpdateRestrictions.Updatable": false
+    },
+    "cds.outbox.Messages": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "timestamp": {
+          "type": "cds.Timestamp"
+        },
+        "target": {
+          "type": "cds.String"
+        },
+        "msg": {
+          "type": "cds.LargeString"
+        },
+        "attempts": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "partition": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "lastError": {
+          "type": "cds.LargeString"
+        },
+        "lastAttemptTimestamp": {
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "type": "cds.Timestamp",
+          "@Core.Computed": true
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 23
+        }
+      }
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v6.5.0",
+    "flavor": "inferred"
+  },
+  "$version": "2.0"
+}

@@ -1,0 +1,5 @@
+-- SQLite schema for SiteValueHelp virtual entity
+CREATE TABLE IF NOT EXISTS SQMSERVICE_SITEVALUEHELP (
+    CODE TEXT PRIMARY KEY,
+    NAME TEXT
+);

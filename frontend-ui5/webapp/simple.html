@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Ultra Simple Dropdown Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .field {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #0070f3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0051cc;
+        }
+    </style>
+</head>
+<body>
+    <h1>Item - Site Codes</h1>
+    
+    <div class="field">
+        <label for="mfg">Manufacturing Site Code *</label>
+        <select id="mfg">
+            <option value="">Select Manufacturing Site</option>
+            <option value="10001">10001 - Pune MFG</option>
+            <option value="10002">10002 - Nashik Proto</option>
+            <option value="10003">10003 - Mumbai Ship</option>
+        </select>
+    </div>
+    
+    <div class="field">
+        <label for="proto">Proto type site code *</label>
+        <select id="proto">
+            <option value="">Select Proto Site</option>
+            <option value="10001">10001 - Pune MFG</option>
+            <option value="10002">10002 - Nashik Proto</option>
+            <option value="10003">10003 - Mumbai Ship</option>
+        </select>
+    </div>
+    
+    <div class="field">
+        <label for="ship">Ship from Site Code *</label>
+        <select id="ship">
+            <option value="">Select Ship Site</option>
+            <option value="10001">10001 - Pune MFG</option>
+            <option value="10002">10002 - Nashik Proto</option>
+            <option value="10003">10003 - Mumbai Ship</option>
+        </select>
+    </div>
+    
+    <button onclick="save()">Save</button>
+    
+    <script>
+        function save() {
+            const mfg = document.getElementById('mfg').value;
+            const proto = document.getElementById('proto').value;
+            const ship = document.getElementById('ship').value;
+            
+            if (!mfg || !proto || !ship) {
+                alert('All three fields are mandatory.');
+                return;
+            }
+            
+            console.log('Saving:', { mfg, proto, ship });
+            
+            // Call backend API
+            fetch('http://localhost:8080/odata/v4/SQMService/Items', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    MfgSiteCode: mfg,
+                    ProtoTypeSiteCode: proto,
+                    ShipFromSiteCode: ship
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Saved successfully!');
+                console.log('Success:', data);
+            })
+            .catch(error => {
+                alert('Save failed: ' + error.message);
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html>

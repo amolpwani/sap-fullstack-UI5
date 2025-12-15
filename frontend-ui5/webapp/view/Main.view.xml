@@ -1,0 +1,75 @@
+<mvc:View
+  controllerName="sqm.dropdown.ui.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  displayBlock="true">
+  
+  <App id="app">
+    <Page
+      title="Site Code Selection"
+      showHeader="true"
+      enableScrolling="true"
+      class="sapUiContentPadding">
+      
+      <content>
+        <!-- Simple Panel -->
+        <Panel
+          width="800px"
+          headerText="Item Configuration"
+          class="sapUiResponsiveMargin">
+          
+          <content>
+            <VBox class="sapUiMediumMargin">
+              
+              <!-- Manufacturing Site Code -->
+              <VBox class="sapUiSmallMarginBottom">
+                <Label
+                  text="Manufacturing Site Code"
+                  required="true"
+                  class="sapUiTinyMarginBottom"/>
+                <core:HTML content="&lt;select id='mfgSelect' class='custom-select' style='width:100%; padding:8px; font-size:14px; border:1px solid #89919a; border-radius:4px;'&gt;&lt;option value=''&gt;Select Manufacturing Site&lt;/option&gt;&lt;/select&gt;"/>
+              </VBox>
+
+              <!-- Prototype Site Code -->
+              <VBox class="sapUiSmallMarginBottom">
+                <Label
+                  text="Prototype Site Code"
+                  required="true"
+                  class="sapUiTinyMarginBottom"/>
+                <core:HTML content="&lt;select id='protoSelect' class='custom-select' style='width:100%; padding:8px; font-size:14px; border:1px solid #89919a; border-radius:4px;'&gt;&lt;option value=''&gt;Select Prototype Site&lt;/option&gt;&lt;/select&gt;"/>
+              </VBox>
+
+              <!-- Ship From Site Code -->
+              <VBox class="sapUiSmallMarginBottom">
+                <Label
+                  text="Ship From Site Code"
+                  required="true"
+                  class="sapUiTinyMarginBottom"/>
+                <core:HTML content="&lt;select id='shipSelect' class='custom-select' style='width:100%; padding:8px; font-size:14px; border:1px solid #89919a; border-radius:4px;'&gt;&lt;option value=''&gt;Select Shipping Site&lt;/option&gt;&lt;/select&gt;"/>
+              </VBox>
+
+              <!-- Action Buttons -->
+              <Toolbar class="sapUiMediumMarginTop">
+                <ToolbarSpacer/>
+                <Button
+                  text="Clear"
+                  press=".onClear"
+                  icon="sap-icon://clear-filter"
+                  class="sapUiTinyMarginEnd"/>
+                <Button
+                  text="Save"
+                  type="Emphasized"
+                  press=".onSave"
+                  icon="sap-icon://save"/>
+              </Toolbar>
+
+            </VBox>
+          </content>
+        </Panel>
+
+      </content>
+
+    </Page>
+  </App>
+</mvc:View>
