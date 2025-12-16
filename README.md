@@ -6,8 +6,7 @@ A fullstack application with SAP UI5 frontend and CAP Java backend demonstrating
 
 - **Frontend**: SAP UI5 application with native HTML dropdowns
 - **Backend**: SAP Cloud Application Programming (CAP) Java with OData V4
-- **Database**: SQLite (development) / H2 (alternative)
-- **Mock Service**: JSON Server for additional test data
+- **Database**: H2 Database (file-based for SAP BAS compatibility)
 
 ## Project Structure
 
@@ -30,9 +29,10 @@ sqm-fullstack/
 │   │   └── manifest.json
 │   ├── ui5.yaml               # UI5 tooling config
 │   └── package.json
-└── mock-service/              # JSON Server mock
-    ├── db.json
-    └── package.json
+└── Specs/                     # Requirements & specifications
+    ├── Requirements.md
+    ├── ChangeLog.md
+    └── Glossary.md
 ```
 
 ## Prerequisites
@@ -62,15 +62,15 @@ cd sqm-fullstack
 cd backend-cap-java/srv
 
 # First time: Delete old database if exists
-rm -f db.sqlite db.sqlite-shm db.sqlite-wal
+rm -rf data/
 
-# Start backend on port 8080
+# Start backend on port 5001
 mvn clean spring-boot:run
 ```
 
 Wait for: `Started Application in X.XXX seconds`
 
-Backend will be available at: `http://localhost:8080`
+Backend will be available at: `http://localhost:5001`
 
 #### 3. Start Frontend (Terminal 2)
 ```bash
@@ -85,19 +85,6 @@ npm start
 
 Frontend will be available at: `http://localhost:3000`
 
-#### 4. (Optional) Start Mock Service (Terminal 3)
-```bash
-cd mock-service
-
-# Install dependencies (first time only)
-npm install
-
-# Start JSON server
-npm start
-```
-
-Mock service will be available at: `http://localhost:3001`
-
 ### SAP Business Application Studio
 
 #### 1. Clone the Repository
@@ -111,7 +98,7 @@ cd sqm-fullstack
 cd backend-cap-java/srv
 
 # First time: Delete old database
-rm -f db.sqlite db.sqlite-shm db.sqlite-wal
+rm -rf data/
 
 # Start backend
 mvn clean spring-boot:run
@@ -122,7 +109,7 @@ mvn clean spring-boot:run
 Edit `frontend-ui5/ui5.yaml` and update line 11 with your BAS workspace URL:
 
 ```yaml
-baseUri: https://port8080-workspaces-ws-XXXXX.us10.trial.applicationstudio.cloud.sap/odata
+baseUri: https://port5001-workspaces-ws-XXXXX.us10.trial.applicationstudio.cloud.sap/service
 ```
 
 Replace `XXXXX` with your actual workspace ID from the BAS URL.
@@ -139,16 +126,13 @@ BAS will show the exposed port for the frontend. Click the URL to open the appli
 
 ## API Endpoints
 
-### Backend (Port 8080)
+### Backend (Port 5001)
 
-- **Service Root**: `http://localhost:8080/odata/v4/SQMService/`
-- **Metadata**: `http://localhost:8080/odata/v4/SQMService/$metadata`
-- **Items Entity**: `http://localhost:8080/odata/v4/SQMService/Items`
-- **Value Help**: `http://localhost:8080/odata/v4/SQMService/SiteValueHelp`
-
-### Mock Service (Port 3001)
-
-- **Sites**: `http://localhost:3001/sites`
+- **Service Root**: `http://localhost:5001/service/sqm/`
+- **Metadata**: `http://localhost:5001/service/sqm/$metadata`
+- **Items Entity**: `http://localhost:5001/service/sqm/Items`
+- **Value Help**: `http://localhost:5001/service/sqm/SiteValueHelp`
+- **H2 Console**: `http://localhost:5001/h2-console`
 
 ## Features
 
@@ -160,19 +144,21 @@ BAS will show the exposed port for the frontend. Click the URL to open the appli
 - ✅ Responsive UI with SAP Fiori design
 
 ### Backend
-- ✅ CAP Java with Spring Boot
-- ✅ OData V4 service
-- ✅ SQLite database (auto-initialized)
+- ✅ CAP Java with Spring Boot following SAP best practices
+- ✅ OData V4 service with @path annotation
+- ✅ H2 Database (file-based, auto-initialized)
+- ✅ Managed entities with audit fields (createdAt, modifiedAt, createdBy, modifiedBy)
 - ✅ CORS enabled for local development
 - ✅ Sample data pre-loaded
-- ✅ Virtual entity for value help
+- ✅ Virtual entity for value help (SiteValueHelp)
+- ✅ H2 Console for database inspection
 
 ## Data Model
 
 ### Items Entity
 ```cds
-entity Items {
-  key ID : UUID;
+entity Items : managed {
+  key ID : UUID @(Core.Computed : true);
   MfgSiteCode        : String(10) not null;
   ProtoTypeSiteCode  : String(10) not null;
   ShipFromSiteCode   : String(10) not null;
@@ -181,6 +167,12 @@ entity Items {
   ShipFromSiteName   : String(80);
 }
 ```
+
+The `managed` aspect automatically adds:
+- `createdAt`: Timestamp
+- `createdBy`: String
+- `modifiedAt`: Timestamp
+- `modifiedBy`: String
 
 ### SiteValueHelp (Virtual Entity)
 ```cds
@@ -196,9 +188,8 @@ entity SiteValueHelp {
 
 | Service | Port | Configuration File |
 |---------|------|-------------------|
-| Backend | 8080 | `backend-cap-java/srv/src/main/resources/application.yaml` |
+| Backend | 5001 | `backend-cap-java/srv/src/main/resources/application.yaml` |
 | Frontend | 3000 | `frontend-ui5/ui5.yaml` (default UI5 tooling) |
-| Mock Service | 3001 | `mock-service/package.json` |
 
 ### Database Configuration
 
@@ -207,38 +198,44 @@ Located in `backend-cap-java/srv/src/main/resources/application.yaml`:
 ```yaml
 spring:
   datasource:
-    url: jdbc:sqlite:db.sqlite
-    driver-class-name: org.sqlite.JDBC
+    url: jdbc:h2:file:./data/sqmdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
   sql:
     init:
       mode: always
       schema-locations: classpath:schema.sql
       data-locations: classpath:data.sql
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
 ```
 
 ## Troubleshooting
 
-### Error: "no such table: SQMSERVICE_ITEMS"
+### Error: Database initialization issues
 
-**Solution**: Delete the database and restart the backend
+**Solution**: Delete the H2 database and restart the backend
 ```bash
 cd backend-cap-java/srv
-rm -f db.sqlite db.sqlite-shm db.sqlite-wal
+rm -rf data/
 mvn clean spring-boot:run
 ```
 
-See `backend-cap-java/README-BAS.md` for more details.
+See `backend-cap-java/H2-MIGRATION.md` for more details.
 
 ### Error: Port already in use
 
-**For Backend (8080)**:
+**For Backend (5001)**:
 ```bash
 # Windows
-netstat -ano | findstr :8080
+netstat -ano | findstr :5001
 taskkill /PID <PID> /F
 
 # Mac/Linux
-lsof -ti:8080 | xargs kill -9
+lsof -ti:5001 | xargs kill -9
 ```
 
 **For Frontend (3000)**:
@@ -253,9 +250,9 @@ lsof -ti:3000 | xargs kill -9
 
 ### Frontend cannot connect to backend
 
-1. Verify backend is running: `curl http://localhost:8080/odata/v4/SQMService/Items`
+1. Verify backend is running: `curl http://localhost:5001/service/sqm/Items`
 2. Check `frontend-ui5/ui5.yaml` has correct `baseUri`
-3. For BAS: Update `baseUri` with BAS workspace URL
+3. For BAS: Update `baseUri` with BAS workspace URL (port 5001)
 
 ### CORS Issues
 
@@ -269,13 +266,16 @@ The backend has CORS configured in `CorsConfig.java`. If you still face issues:
 ### Test Backend Directly
 ```bash
 # Get all items
-curl http://localhost:8080/odata/v4/SQMService/Items
+curl http://localhost:5001/service/sqm/Items
 
 # Get value help
-curl http://localhost:8080/odata/v4/SQMService/SiteValueHelp
+curl http://localhost:5001/service/sqm/SiteValueHelp
+
+# Get metadata
+curl http://localhost:5001/service/sqm/$metadata
 
 # Create new item (POST)
-curl -X POST http://localhost:8080/odata/v4/SQMService/Items \
+curl -X POST http://localhost:5001/service/sqm/Items \
   -H "Content-Type: application/json" \
   -d '{
     "MfgSiteCode": "SITE004",
@@ -289,7 +289,7 @@ curl -X POST http://localhost:8080/odata/v4/SQMService/Items \
 2. Select values from all three dropdowns
 3. Click "Save" button
 4. Verify success message appears
-5. Check backend data: `curl http://localhost:8080/odata/v4/SQMService/Items`
+5. Check backend data: `curl http://localhost:5001/service/sqm/Items`
 
 ## Development
 
@@ -310,7 +310,7 @@ Edit `backend-cap-java/srv/src/main/resources/data.sql` and restart the backend.
 - **SAP Cloud Application Programming Model (CAP)** 4.3.0
 - **Spring Boot** 3.3.3
 - **Java** 17
-- **SQLite** 3.46.1
+- **H2 Database** 2.x
 - **Maven** 3.x
 - **Node.js** 18+
 

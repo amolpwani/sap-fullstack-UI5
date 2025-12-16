@@ -1,9 +1,9 @@
 # Requirements (System Spec)
 **Owner:** Development Team
-**Last Updated:** 2025-12-16 00:00:00
+**Last Updated:** 2025-12-16 14:30:00
 
 ## 1. Overview
-SQM Full-Stack application with CAP Java backend and UI5 frontend. The backend requires migration from SQLite to H2 Database for SAP BAS compatibility.
+SQM Full-Stack application with CAP Java backend and UI5 frontend following SAP CAP best practices and cloud-cap-risk-management conventions. Uses H2 Database for SAP BAS compatibility. Backend runs on port 5001, frontend on port 3000.
 
 ## 2. Functional Requirements
 
@@ -33,6 +33,27 @@ SQM Full-Stack application with CAP Java backend and UI5 frontend. The backend r
   - Primary keys and constraints work correctly
   - CAP outbox tables are created for framework compatibility
 
+### REQ-2.0: CAP Best Practices Alignment
+- **RATIONALE:** Follow SAP CAP conventions from cloud-cap-risk-management reference project for maintainability, consistency, and alignment with SAP standards.
+- **ACCEPTANCE:**
+  - Schema uses `managed` aspect from @sap/cds/common for audit fields (createdAt, modifiedAt, createdBy, modifiedBy)
+  - Proper namespace structure (sqm.db for database entities)
+  - Service follows CAP naming conventions with @path annotation (@path: 'service/sqm')
+  - Service uses 'my' alias convention for imports (using { sqm.db as my })
+  - Backend runs on port 5001 (per development standards)
+  - Frontend runs on port 3000
+  - All OData endpoints follow /service/sqm/ pattern
+
+### REQ-2.1: Remove Mock Service Dependency
+- **RATIONALE:** Mock service is redundant as backend SiteValueHelp entity provides all value help data. Removing it simplifies architecture and reduces maintenance overhead.
+- **ACCEPTANCE:**
+  - mock-service folder and all its contents deleted
+  - No references to mock-service in code, configuration, or documentation
+  - Frontend loads all dropdown data from backend SiteValueHelp entity
+  - README updated to remove mock-service instructions and port references
+  - .gitignore updated to remove mock-service specific entries
+  - Application functions correctly without mock-service
+
 ## 3. Non-Functional Requirements
 
 ### NFR-1.0: Performance
@@ -57,20 +78,26 @@ SQM Full-Stack application with CAP Java backend and UI5 frontend. The backend r
 - **Errors:** Connection failures, schema initialization errors
 
 ### IF-2.0: OData Service Endpoints
-- **Inputs:** HTTP requests to /odata/v4/SQMService/*
-- **Outputs:** JSON responses with Items data
+- **Inputs:** HTTP requests to /service/sqm/*
+- **Outputs:** JSON responses with Items and SiteValueHelp data
 - **Errors:** 404 for not found, 500 for server errors
+- **Service Root:** http://localhost:5001/service/sqm/
+- **Metadata:** http://localhost:5001/service/sqm/$metadata
 
 ## 5. Data & Schemas
 
-### SCH-1.0: Items Entity
-- ID: VARCHAR (UUID format)
+### SCH-1.0: Items Entity (with managed aspect)
+- ID: VARCHAR (UUID format), PRIMARY KEY, computed
 - MfgSiteCode: VARCHAR(10), NOT NULL
 - ProtoTypeSiteCode: VARCHAR(10), NOT NULL
 - ShipFromSiteCode: VARCHAR(10), NOT NULL
 - MfgSiteName: VARCHAR(80)
 - ProtoTypeSiteName: VARCHAR(80)
 - ShipFromSiteName: VARCHAR(80)
+- createdAt: TIMESTAMP (from managed aspect)
+- createdBy: VARCHAR(255) (from managed aspect)
+- modifiedAt: TIMESTAMP (from managed aspect)
+- modifiedBy: VARCHAR(255) (from managed aspect)
 
 ### SCH-2.0: SiteValueHelp Virtual Entity
 - CODE: VARCHAR, PRIMARY KEY
@@ -82,7 +109,11 @@ SQM Full-Stack application with CAP Java backend and UI5 frontend. The backend r
 - CAP Java SDK 4.3.0
 - H2 Database 2.x
 - Maven build system
-- Backend port: 8080
+- Node.js 18+ (for frontend)
+- SAP UI5 1.120+
+- Backend port: 5001
+- Frontend port: 3000
+- Service path: /service/sqm/
 
 ## 7. Test Strategy
 
@@ -119,6 +150,6 @@ SQM Full-Stack application with CAP Java backend and UI5 frontend. The backend r
    - Database file permission issues
 
 ## 8. Open Questions
-- Q-1: Should H2 console be enabled for debugging? — Status: Open (Recommend: Yes for development)
-- Q-2: Should we keep SQLite configuration as a profile option? — Status: Open (Recommend: No, full migration)
-- Q-3: What is the data migration strategy if existing SQLite data needs to be preserved? — Status: Open
+- Q-1: Should H2 console be enabled for debugging? — Status: Answered (Yes, enabled at /h2-console)
+- Q-2: Should we keep SQLite configuration as a profile option? — Status: Answered (No, full migration to H2)
+- Q-3: What is the data migration strategy if existing SQLite data needs to be preserved? — Status: Answered (Fresh start with sample data, old SQLite data archived)

@@ -1,8 +1,8 @@
-using { sqm.db as db } from '../db/schema';
+using { sqm.db as my } from '../db/schema';
 
+@path: 'service/sqm'
 service SQMService {
-
-  entity Items as projection on db.Items;
+  entity Items as projection on my.Items;
 
   @readonly
   @cds.persistence.skip

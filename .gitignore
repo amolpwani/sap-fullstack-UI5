@@ -80,6 +80,10 @@ logs/
 *.db
 *.sqlite
 *.sqlite3
+# H2 Database files
+backend-cap-java/srv/data/
+*.mv.db
+*.trace.db
 
 # Temporary files
 tmp/
