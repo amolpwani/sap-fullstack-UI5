@@ -29,11 +29,16 @@ gen/
 default-*.json
 connection.properties
 
-# SQLite databases
+# SQLite databases (legacy)
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# H2 Database files (REQ-1.1)
+data/
 *.db
+*.mv.db
+*.trace.db
 
 # IDE
 .idea/

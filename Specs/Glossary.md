@@ -1,0 +1,11 @@
+# Glossary
+- **BAS** — SAP Business Application Studio
+- **CAP** — Cloud Application Programming (SAP framework)
+- **H2** — H2 Database Engine (Java SQL database)
+- **JDBC** — Java Database Connectivity
+- **OData** — Open Data Protocol
+- **SQLite** — Lightweight embedded SQL database
+- **SQM** — Supplier Quality Management
+- **UUID** — Universally Unique Identifier
+- **UI5** — SAP UI5 (frontend framework)
+- **CDS** — Core Data Services
