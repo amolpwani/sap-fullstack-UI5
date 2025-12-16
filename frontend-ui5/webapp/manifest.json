@@ -10,7 +10,7 @@
     "description": "3 dropdowns with value help from external mock service; save to CAP Items entity.",
     "dataSources": {
       "mainService": {
-        "uri": "/service/sqm/",
+        "uri": "/odata/v4/SQMService/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0"

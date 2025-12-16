@@ -1,39 +1,75 @@
-# SAP UI5 Fullstack Application - SQM Dropdown Demo
+# SAP UI5 Fullstack Application - SQM Site Code Management
 
-A fullstack application with SAP UI5 frontend and CAP Java backend demonstrating site code management with value help dropdowns.
+A fullstack enterprise application with SAP Fiori Elements UI and CAP Java backend demonstrating site code management with value help functionality.
 
 ## Architecture
 
-- **Frontend**: SAP UI5 application with native HTML dropdowns
+- **Frontend**: SAP Fiori Elements (List Report & Object Page) + Legacy Custom UI5
 - **Backend**: SAP Cloud Application Programming (CAP) Java with OData V4
-- **Database**: H2 Database (file-based for SAP BAS compatibility)
+- **Database**: H2 Database (file-based, auto-initialized)
+- **Port Configuration**: Backend on 5001, Frontend on 8081
 
 ## Project Structure
 
 ```
 sqm-fullstack/
-├── backend-cap-java/          # CAP Java backend
-│   ├── db/                    # CDS data models
-│   │   ├── schema.cds
-│   │   └── data/              # Sample data (CSV)
-│   ├── srv/                   # Service definitions & Java code
-│   │   ├── service.cds
-│   │   ├── pom.xml
-│   │   └── src/main/
-│       ├── java/              # Java handlers
-│       └── resources/         # Configuration & SQL
-├── frontend-ui5/              # SAP UI5 application
+├── app/                       # Fiori Elements Applications
+│   ├── index.cds              # App service exposure
+│   └── items/                 # Items Fiori Elements App
+│       ├── webapp/
+│       │   ├── manifest.json  # App descriptor
+│       │   ├── Component.js
+│       │   ├── index.html
+│       │   └── i18n/
+│       ├── ui5.yaml           # UI5 tooling & proxy config
+│       └── package.json
+├── db/                        # Database Models
+│   ├── schema.cds             # Entity definitions
+│   └── package.json
+├── srv/                       # Service Layer
+│   ├── sqm-service.cds        # Service definitions
+│   ├── sqm-service-ui.cds     # UI annotations
+│   ├── pom.xml                # Maven configuration
+│   └── src/
+│       ├── main/
+│       │   ├── java/          # Java handlers
+│       │   │   └── com/example/
+│       │   │       ├── Application.java
+│       │   │       └── config/CorsConfig.java
+│       │   └── resources/
+│       │       ├── application.yaml
+│       │       ├── schema.sql
+│       │       ├── data.sql
+│       │       └── edmx/      # Generated OData metadata
+│       └── test/
+├── frontend-ui5/              # Legacy Custom UI5 App
 │   ├── webapp/
 │   │   ├── controller/
 │   │   ├── view/
 │   │   └── manifest.json
-│   ├── ui5.yaml               # UI5 tooling config
+│   ├── ui5.yaml
 │   └── package.json
-└── Specs/                     # Requirements & specifications
-    ├── Requirements.md
-    ├── ChangeLog.md
-    └── Glossary.md
+├── Specs/                     # Requirements & Documentation
+│   ├── Requirements.md
+│   ├── ChangeLog.md
+│   └── Glossary.md
+├── package.json               # Root package (CDS config)
+├── pom.xml                    # Parent Maven POM
+└── xs-security.json           # XSUAA security config
 ```
+
+## Data Model
+
+### Items Entity
+- **ID**: UUID (auto-generated)
+- **MfgSiteCode**: Manufacturing Site Code (String, required)
+- **ProtoTypeSiteCode**: Prototype Site Code (String, required)
+- **ShipFromSiteCode**: Ship From Site Code (String, required)
+- **Managed Fields**: createdAt, createdBy, modifiedAt, modifiedBy
+
+### SiteValueHelp Entity
+- **Code**: Site Code (String, primary key)
+- **Name**: Site Name (String)
 
 ## Prerequisites
 
@@ -49,279 +85,261 @@ sqm-fullstack/
 
 ## Getting Started
 
-### Local Development
+### 1. Clone the Repository
 
-#### 1. Clone the Repository
 ```bash
-git clone git@github.com:amolpwani/sap-fullstack-UI5.git
+git clone <repository-url>
 cd sqm-fullstack
 ```
 
-#### 2. Start Backend (Terminal 1)
+### 2. Install Dependencies
+
 ```bash
-cd backend-cap-java/srv
-
-# First time: Delete old database if exists
-rm -rf data/
-
-# Start backend on port 5001
-mvn clean spring-boot:run
-```
-
-Wait for: `Started Application in X.XXX seconds`
-
-Backend will be available at: `http://localhost:5001`
-
-#### 3. Start Frontend (Terminal 2)
-```bash
-cd frontend-ui5
-
-# Install dependencies (first time only)
+# Install root dependencies
 npm install
 
-# Start UI5 dev server on port 3000
-npm start
+# Install Fiori Elements app dependencies
+cd app/items
+npm install
+cd ../..
+
+# Install legacy UI dependencies (optional)
+cd frontend-ui5
+npm install
+cd ..
 ```
 
-Frontend will be available at: `http://localhost:3000`
+### 3. Build the Backend
 
-### SAP Business Application Studio
-
-#### 1. Clone the Repository
 ```bash
-git clone https://github.com/amolpwani/sap-fullstack-UI5.git
-cd sqm-fullstack
+# Build CDS model
+npx cds build --for java
+
+# Build Java backend
+cd srv
+mvn clean install
+cd ..
 ```
 
-#### 2. Start Backend (Terminal 1)
+### 4. Start the Backend
+
 ```bash
-cd backend-cap-java/srv
-
-# First time: Delete old database
-rm -rf data/
-
-# Start backend
-mvn clean spring-boot:run
+cd srv
+mvn spring-boot:run
 ```
 
-#### 3. Update Frontend Configuration (Terminal 2)
+The backend will start on **http://localhost:5001**
 
-Edit `frontend-ui5/ui5.yaml` and update line 11 with your BAS workspace URL:
+**Backend Endpoints:**
+- OData Service: http://localhost:5001/odata/v4/SQMService/
+- Items: http://localhost:5001/odata/v4/SQMService/Items
+- SiteValueHelp: http://localhost:5001/odata/v4/SQMService/SiteValueHelp
+- Metadata: http://localhost:5001/odata/v4/SQMService/$metadata
 
-```yaml
-baseUri: https://port5001-workspaces-ws-XXXXX.us10.trial.applicationstudio.cloud.sap/service
+### 5. Start the Frontend
+
+#### Option A: Fiori Elements App (Recommended)
+
+```bash
+cd app/items
+npx ui5 serve --port 8081 --open index.html
 ```
 
-Replace `XXXXX` with your actual workspace ID from the BAS URL.
+Access at: **http://localhost:8081**
 
-#### 4. Start Frontend
+#### Option B: Legacy Custom UI
+
 ```bash
 cd frontend-ui5
-npm install  # First time only
-npm start
+npx ui5 serve --port 3000 --open index.html
 ```
 
-#### 5. Access the Application
-BAS will show the exposed port for the frontend. Click the URL to open the application.
-
-## API Endpoints
-
-### Backend (Port 5001)
-
-- **Service Root**: `http://localhost:5001/service/sqm/`
-- **Metadata**: `http://localhost:5001/service/sqm/$metadata`
-- **Items Entity**: `http://localhost:5001/service/sqm/Items`
-- **Value Help**: `http://localhost:5001/service/sqm/SiteValueHelp`
-- **H2 Console**: `http://localhost:5001/h2-console`
+Access at: **http://localhost:3000**
 
 ## Features
 
-### Frontend
-- ✅ Three native HTML dropdowns for site selection
-- ✅ Value help populated from backend OData service
-- ✅ Save functionality to persist data
-- ✅ Clear form functionality
-- ✅ Responsive UI with SAP Fiori design
+### Fiori Elements Application
+- **List Report**: Displays all items in a responsive table
+- **Object Page**: Shows item details with facets
+- **Value Help**: Dropdown selection for site codes
+- **Search & Filter**: Built-in filtering capabilities
+- **Responsive Design**: Works on desktop, tablet, and mobile
 
-### Backend
-- ✅ CAP Java with Spring Boot following SAP best practices
-- ✅ OData V4 service with @path annotation
-- ✅ H2 Database (file-based, auto-initialized)
-- ✅ Managed entities with audit fields (createdAt, modifiedAt, createdBy, modifiedBy)
-- ✅ CORS enabled for local development
-- ✅ Sample data pre-loaded
-- ✅ Virtual entity for value help (SiteValueHelp)
-- ✅ H2 Console for database inspection
+### Legacy Custom UI
+- **Native HTML Dropdowns**: Custom implementation
+- **CRUD Operations**: Create, Read, Update, Delete items
+- **Value Help Integration**: Populated from backend service
 
-## Data Model
+## Development
 
-### Items Entity
-```cds
-entity Items : managed {
-  key ID : UUID @(Core.Computed : true);
-  MfgSiteCode        : String(10) not null;
-  ProtoTypeSiteCode  : String(10) not null;
-  ShipFromSiteCode   : String(10) not null;
-  MfgSiteName        : String(80);
-  ProtoTypeSiteName  : String(80);
-  ShipFromSiteName   : String(80);
-}
+### Rebuild After Schema Changes
+
+When you modify `db/schema.cds` or `srv/*.cds` files:
+
+```bash
+# Stop the backend (Ctrl+C)
+
+# Rebuild CDS model
+npx cds build --for java
+
+# Clean and rebuild backend
+cd srv
+mvn clean compile
+
+# Delete old database (optional, for fresh data)
+rm -rf data/
+
+# Restart backend
+mvn spring-boot:run
 ```
 
-The `managed` aspect automatically adds:
-- `createdAt`: Timestamp
-- `createdBy`: String
-- `modifiedAt`: Timestamp
-- `modifiedBy`: String
+### Add New Fields
 
-### SiteValueHelp (Virtual Entity)
-```cds
-entity SiteValueHelp {
-  key Code : String(10);
-      Name : String(80);
-}
+1. Update `db/schema.cds`
+2. Update `srv/sqm-service-ui.cds` (add UI annotations)
+3. Update `srv/src/main/resources/schema.sql`
+4. Update `srv/src/main/resources/data.sql`
+5. Rebuild: `npx cds build --for java`
+6. Restart backend
+
+### Database
+
+The H2 database is file-based and stored in `srv/data/sqmdb.mv.db`. It's automatically created on first run with sample data from `data.sql`.
+
+To reset the database:
+```bash
+cd srv
+rm -rf data/
+mvn spring-boot:run
+```
+
+## Testing
+
+### Backend Tests
+
+```bash
+cd srv
+mvn test
+```
+
+### Frontend Tests
+
+```bash
+cd app/items
+npm test
+```
+
+## Deployment
+
+### SAP BTP Cloud Foundry
+
+1. Build the project:
+```bash
+npx cds build --production
+cd srv
+mvn clean package
+```
+
+2. Deploy:
+```bash
+cf push
+```
+
+### SAP BTP with MTA
+
+```bash
+mbt build
+cf deploy mta_archives/sqm-fullstack_1.0.0.mtar
 ```
 
 ## Configuration
 
-### Port Configuration
-
-| Service | Port | Configuration File |
-|---------|------|-------------------|
-| Backend | 5001 | `backend-cap-java/srv/src/main/resources/application.yaml` |
-| Frontend | 3000 | `frontend-ui5/ui5.yaml` (default UI5 tooling) |
-
-### Database Configuration
-
-Located in `backend-cap-java/srv/src/main/resources/application.yaml`:
-
+### Backend Port
+Edit `srv/src/main/resources/application.yaml`:
 ```yaml
-spring:
-  datasource:
-    url: jdbc:h2:file:./data/sqmdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: 
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+server:
+  port: 5001
 ```
+
+### Frontend Proxy
+Edit `app/items/ui5.yaml`:
+```yaml
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      configuration:
+        backend:
+          - path: /odata
+            url: http://localhost:5001
+```
+
+### CORS Configuration
+CORS is enabled for local development in `srv/src/main/java/com/example/config/CorsConfig.java`.
 
 ## Troubleshooting
 
-### Error: Database initialization issues
+### Backend won't start
+- Check if port 5001 is already in use
+- Verify Java 17+ is installed: `java -version`
+- Check Maven installation: `mvn -version`
+- Delete `srv/data/` and restart
 
-**Solution**: Delete the H2 database and restart the backend
-```bash
-cd backend-cap-java/srv
-rm -rf data/
-mvn clean spring-boot:run
-```
+### Frontend shows blank page
+- Verify backend is running on port 5001
+- Check browser console for errors (F12)
+- Clear browser cache (Ctrl+Shift+Delete)
+- Verify proxy configuration in `ui5.yaml`
 
-See `backend-cap-java/H2-MIGRATION.md` for more details.
+### Database errors
+- Delete `srv/data/` folder
+- Rebuild: `npx cds build --for java`
+- Restart backend
 
-### Error: Port already in use
+### Value Help not working
+- Check `SiteValueHelp` data: http://localhost:5001/odata/v4/SQMService/SiteValueHelp
+- Verify UI annotations in `srv/sqm-service-ui.cds`
+- Check browser network tab for failed requests
 
-**For Backend (5001)**:
-```bash
-# Windows
-netstat -ano | findstr :5001
-taskkill /PID <PID> /F
+## Sample Data
 
-# Mac/Linux
-lsof -ti:5001 | xargs kill -9
-```
+The application comes with 3 sample items:
+- Item 1: SITE001, PROTO001, SHIP001
+- Item 2: SITE002, PROTO002, SHIP002
+- Item 3: SITE003, PROTO003, SHIP003
 
-**For Frontend (3000)**:
-```bash
-# Windows
-netstat -ano | findstr :3000
-taskkill /PID <PID> /F
+And 9 site codes in the value help (3 manufacturing, 3 prototype, 3 shipping).
 
-# Mac/Linux
-lsof -ti:3000 | xargs kill -9
-```
+## Technology Stack
 
-### Frontend cannot connect to backend
+- **SAP Cloud Application Programming Model (CAP)** - Business logic framework
+- **SAP UI5 / Fiori Elements** - Frontend framework
+- **OData V4** - RESTful protocol
+- **Spring Boot** - Java application framework
+- **H2 Database** - In-memory/file-based database
+- **Maven** - Java build tool
+- **Node.js** - JavaScript runtime
+- **UI5 Tooling** - Development server
 
-1. Verify backend is running: `curl http://localhost:5001/service/sqm/Items`
-2. Check `frontend-ui5/ui5.yaml` has correct `baseUri`
-3. For BAS: Update `baseUri` with BAS workspace URL (port 5001)
+## References
 
-### CORS Issues
-
-The backend has CORS configured in `CorsConfig.java`. If you still face issues:
-- Ensure both services are running
-- Check browser console for specific CORS errors
-- Verify the `baseUri` in `ui5.yaml` matches your backend URL
-
-## Testing
-
-### Test Backend Directly
-```bash
-# Get all items
-curl http://localhost:5001/service/sqm/Items
-
-# Get value help
-curl http://localhost:5001/service/sqm/SiteValueHelp
-
-# Get metadata
-curl http://localhost:5001/service/sqm/$metadata
-
-# Create new item (POST)
-curl -X POST http://localhost:5001/service/sqm/Items \
-  -H "Content-Type: application/json" \
-  -d '{
-    "MfgSiteCode": "SITE004",
-    "ProtoTypeSiteCode": "PROTO004",
-    "ShipFromSiteCode": "SHIP004"
-  }'
-```
-
-### Test Frontend
-1. Open `http://localhost:3000` in browser
-2. Select values from all three dropdowns
-3. Click "Save" button
-4. Verify success message appears
-5. Check backend data: `curl http://localhost:5001/service/sqm/Items`
-
-## Development
-
-### Adding New Fields
-
-1. Update `backend-cap-java/db/schema.cds`
-2. Update `backend-cap-java/srv/src/main/resources/schema.sql`
-3. Update `frontend-ui5/webapp/view/Main.view.xml`
-4. Update `frontend-ui5/webapp/controller/Main.controller.js`
-
-### Modifying Sample Data
-
-Edit `backend-cap-java/srv/src/main/resources/data.sql` and restart the backend.
-
-## Technologies Used
-
-- **SAP UI5** 1.120+
-- **SAP Cloud Application Programming Model (CAP)** 4.3.0
-- **Spring Boot** 3.3.3
-- **Java** 17
-- **H2 Database** 2.x
-- **Maven** 3.x
-- **Node.js** 18+
+- [SAP CAP Documentation](https://cap.cloud.sap/docs/)
+- [SAP UI5 Documentation](https://ui5.sap.com/)
+- [SAP Fiori Elements](https://ui5.sap.com/#/topic/03265b0408e2432c9571d6b3feb6b1fd)
+- [OData V4 Specification](https://www.odata.org/documentation/)
 
 ## License
 
-This project is for educational and demonstration purposes.
+UNLICENSED - Private Project
 
-## Author
+## Support
 
-**amolpwani**
+For issues or questions, please check:
+1. `/Specs/Requirements.md` - Detailed requirements
+2. `/Specs/ChangeLog.md` - Change history
+3. Backend logs in the terminal
+4. Browser console (F12) for frontend errors
 
-## Repository
+---
 
-https://github.com/amolpwani/sap-fullstack-UI5
+**Last Updated**: 2025-12-16
+**Version**: 1.0.0

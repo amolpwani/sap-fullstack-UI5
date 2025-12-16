@@ -1,9 +1,0 @@
-{
-  "requires": {
-    "db": {
-      "kind": "sqlite",
-      "credentials": { "database": "db.sqlite" }
-    }
-  },
-  "odata": { "version": "v4" }
-}

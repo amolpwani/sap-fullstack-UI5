@@ -1,0 +1,13 @@
+{
+  "name": "sqm-db",
+  "version": "1.0.0",
+  "description": "Database module for SQM application",
+  "private": true,
+  "dependencies": {
+    "@sap/cds": "^7"
+  },
+  "devDependencies": {
+    "sqlite3": "^5.1.7"
+  }
+}
+

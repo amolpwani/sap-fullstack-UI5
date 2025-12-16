@@ -1,0 +1,34 @@
+{
+  "xsappname": "sqm-fullstack",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.ItemViewer",
+      "description": "View Items"
+    },
+    {
+      "name": "$XSAPPNAME.ItemManager",
+      "description": "Manage Items"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "ItemViewer",
+      "description": "View Items - Read Only Access",
+      "scope-references": [
+        "$XSAPPNAME.ItemViewer"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "ItemManager",
+      "description": "Manage Items - Full Access",
+      "scope-references": [
+        "$XSAPPNAME.ItemManager"
+      ],
+      "attribute-references": []
+    }
+  ]
+}
+

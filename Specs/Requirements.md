@@ -1,9 +1,9 @@
 # Requirements (System Spec)
 **Owner:** Development Team
-**Last Updated:** 2025-12-16 14:30:00
+**Last Updated:** 2025-12-16 22:30:00
 
 ## 1. Overview
-SQM Full-Stack application with CAP Java backend and UI5 frontend following SAP CAP best practices and cloud-cap-risk-management conventions. Uses H2 Database for SAP BAS compatibility. Backend runs on port 5001, frontend on port 3000.
+SQM Full-Stack enterprise-grade CAP application with Java backend and Fiori Elements frontend following SAP CAP best practices from cloud-cap-risk-management-ext-service-s4hc-suppliers-ui-java reference. Uses H2 Database for local development, modular structure with authorization framework, and standard Fiori Elements UI.
 
 ## 2. Functional Requirements
 
@@ -53,6 +53,52 @@ SQM Full-Stack application with CAP Java backend and UI5 frontend following SAP 
   - README updated to remove mock-service instructions and port references
   - .gitignore updated to remove mock-service specific entries
   - Application functions correctly without mock-service
+
+### REQ-3.0: Enterprise Project Structure
+- **RATIONALE:** Implement enterprise-grade project structure following cloud-cap-risk-management reference for production readiness and maintainability.
+- **ACCEPTANCE:**
+  - Root package.json with CDS configuration present
+  - Parent pom.xml with dependency management
+  - Modular structure (db/, srv/, app/)
+  - db/package.json for database module
+  - app/ directory with Fiori Elements applications
+  - Clear separation of concerns
+
+### REQ-3.1: Authorization Framework
+- **RATIONALE:** Implement role-based access control framework for enterprise security requirements.
+- **ACCEPTANCE:**
+  - xs-security.json defines roles (ItemViewer, ItemManager)
+  - Service entities have @restrict annotations
+  - ItemViewer role: READ access only
+  - ItemManager role: Full CRUD access
+  - XSUAA integration configured in package.json
+  - xs-app.json configures route authentication
+  - Framework ready for activation (works without auth in local dev)
+
+### REQ-3.2: Fiori Elements Application
+- **RATIONALE:** Provide standard SAP Fiori UX with declarative UI generation from annotations, reducing custom code and improving maintainability.
+- **ACCEPTANCE:**
+  - app/items/ Fiori Elements application created
+  - ListReport template for browsing items
+  - ObjectPage template for item details
+  - UI annotations in items-service-ui.cds
+  - Value help annotations for site codes
+  - Draft support enabled (@odata.draft.enabled)
+  - Responsive design (desktop, tablet, phone)
+  - i18n support for labels
+  - Cross-navigation ready
+
+### REQ-3.3: UI Annotations
+- **RATIONALE:** Define UI metadata declaratively for automatic Fiori Elements generation.
+- **ACCEPTANCE:**
+  - items-service-ui.cds file created
+  - SelectionFields for list page filters
+  - LineItem for table columns
+  - HeaderInfo for object page header
+  - FieldGroup for form layout
+  - Field labels and descriptions
+  - ValueList annotations for dropdowns
+  - All fields properly annotated
 
 ## 3. Non-Functional Requirements
 
